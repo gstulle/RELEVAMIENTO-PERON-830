@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RELEVAMIENTO EDILICIO - PERON 830</title>
+    <style>
+        :root { --turquesa: #00f2ea; --celeste: #00c6ff; --magenta: #ff00ff; --bg: #0f172a; --card: #1e293b; }
+        body { font-family: 'Segoe UI', sans-serif; background: var(--bg); color: white; margin: 0; padding: 10px; display: flex; justify-content: center; }
+        .app { width: 100%; max-width: 450px; background: var(--card); border-radius: 20px; overflow: hidden; box-shadow: 0 10px 30px rgba(0,0,0,0.5); border: 1px solid rgba(255,255,255,0.1); }
+        .header { background: linear-gradient(90deg, var(--celeste), var(--magenta)); padding: 20px; text-align: center; font-weight: 900; text-transform: uppercase; font-size: 1rem; }
+        .piso-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; padding: 15px; background: rgba(0,0,0,0.2); }
+        .btn-piso { background: #334155; border: 1px solid rgba(255,255,255,0.1); color: white; padding: 12px 0; border-radius: 10px; font-weight: bold; cursor: pointer; }
+        .btn-piso.active { background: var(--turquesa); color: #000; box-shadow: 0 0 15px var(--turquesa); transform: scale(1.05); }
+        .form { padding: 15px; display: flex; flex-direction: column; gap: 12px; }
+        label { font-size: 0.7rem; color: var(--turquesa); font-weight: bold; text-transform: uppercase; }
+        input, select { background: #334155; border: 1px solid rgba(255,255,255,0.2); padding: 12px; border-radius: 10px; color: white; font-size: 16px; outline: none; }
+        .btn-send { background: linear-gradient(90deg, var(--turquesa), var(--celeste)); color: #0f172a; border: none; padding: 18px; border-radius: 15px; font-weight: 900; cursor: pointer; margin-top: 10px; text-transform: uppercase; }
+        #status { text-align: center; padding: 10px; display: none; font-weight: bold; border-radius: 10px; }
+    </style>
+</head>
+<body>
+
+<div class="app">
+    <div class="header">RELEVAMIENTO EDILICIO - PERON 830</div>
+    <div class="piso-grid">
+        <button class="btn-piso" onclick="sel(this)">3SS</button>
+        <button class="btn-piso" onclick="sel(this)">2SS</button>
+        <button class="btn-piso" onclick="sel(this)">1SS</button>
+        <button class="btn-piso" onclick="sel(this)">PB</button>
+        <button class="btn-piso" onclick="sel(this)">1</button>
+        <button class="btn-piso" onclick="sel(this)">2</button>
+        <button class="btn-piso" onclick="sel(this)">3</button>
+        <button class="btn-piso" onclick="sel(this)">4</button>
+        <button class="btn-piso" onclick="sel(this)">5</button>
+        <button class="btn-piso" onclick="sel(this)">6</button>
+        <button class="btn-piso" onclick="sel(this)">7</button>
+        <button class="btn-piso" onclick="sel(this)">8</button>
+        <button class="btn-piso" onclick="sel(this)">9</button>
+        <button class="btn-piso" onclick="sel(this)">10</button>
+        <button class="btn-piso" onclick="sel(this)">11</button>
+    </div>
+    <div class="form">
+        <label>Fecha</label><input type="date" id="fecha">
+        
+        <label>Rubro</label>
+        <select id="rubro" onchange="checkPintura()">
+            <option value="">Seleccionar...</option>
+            <option value="AIRE ACONDICIONADO">AIRE ACONDICIONADO</option>
+            <option value="CARPINTERIA">CARPINTERIA</option>
+            <option value="CERRAJERIA">CERRAJERIA</option>
+            <option value="ELECTRICIDAD">ELECTRICIDAD</option>
+            <option value="ILUMINACION">ILUMINACION</option>
+            <option value="OBRA CIVIL">OBRA CIVIL</option>
+            <option value="PINTURA">PINTURA</option>
+            <option value="SANITARIOS">SANITARIOS</option>
+            <option value="VIDRIOS">VIDRIOS</option>
+        </select>
+
+        <label>DESCRIPCION MATERIAL</label>
+        <input type="text" id="desc" placeholder="Nombre del material">
+        
+        <label>Marca</label>
+        <input type="text" id="marca">
+        
+        <label id="lblCant">Cantidad</label>
+        <input type="number" id="cant" value="1" step="0.01">
+        
+        <label>Sector</label>
+        <input type="text" id="sect">
+        
+        <label>Fotografía</label>
+        <input type="file" id="foto" accept="image/*" capture="environment">
+        
+        <div id="status"></div>
+        <button class="btn-send" id="btn" onclick="enviar()">Guardar y Limpiar</button>
+    </div>
+</div>
+
+<script>
+    const URL = 'https://script.google.com/macros/s/AKfycbyslOHiTy3tSzV2Bf8ndfvOp6T2nuJ6AYIT0C7Qb9F3iSqYKP1K4dvYGeLyEKlI8hx0/exec';
+    let pSel = "";
+    document.getElementById('fecha').valueAsDate = new Date();
+
+    function checkPintura() {
+        const rubro = document.getElementById('rubro').value;
+        const lbl = document.getElementById('lblCant');
+        if (rubro === "PINTURA") {
+            lbl.innerText = "Cantidad (m²)";
+        } else {
+            lbl.innerText = "Cantidad";
+        }
+    }
+
+    function sel(b) {
+        document.querySelectorAll('.btn-piso').forEach(x => x.classList.remove('active'));
+        b.classList.add('active');
+        pSel = b.innerText;
+    }
+
+    async function enviar() {
+        if(!pSel || !document.getElementById('desc').value) return alert("Selecciona Piso y escribe Descripcion");
+        const btn = document.getElementById('btn');
+        const st = document.getElementById('status');
+        btn.disabled = true;
+        st.style.display = "block"; st.innerText = "⏳ ENVIANDO..."; st.style.color = "#00c6ff";
+
+        const data = {
+            piso: pSel, fecha: document.getElementById('fecha').value,
+            rubro: document.getElementById('rubro').value, descripcion: document.getElementById('desc').value,
+            marca: document.getElementById('marca').value, cantidad: document.getElementById('cant').value,
+            sector: document.getElementById('sect').value
+        };
+
+        const file = document.getElementById('foto').files[0];
+        if(file) {
+            const reader = new FileReader();
+            reader.readAsDataURL(file);
+            reader.onload = async () => {
+                data.foto = reader.result.split(',')[1];
+                await post(data);
+            };
+        } else { await post(data); }
+    }
+
+    async function post(d) {
+        try {
+            await fetch(URL, { method: 'POST', mode: 'no-cors', body: JSON.stringify(d) });
+            // LIMPIEZA
+            document.getElementById('desc').value = "";
+            document.getElementById('marca').value = "";
+            document.getElementById('cant').value = "1";
+            document.getElementById('sect').value = "";
+            document.getElementById('foto').value = "";
+            document.getElementById('rubro').selectedIndex = 0;
+            checkPintura();
+            pSel = "";
+            document.querySelectorAll('.btn-piso').forEach(x => x.classList.remove('active'));
+            document.getElementById('status').innerText = "✅ REGISTRADO ONLINE";
+            document.getElementById('status').style.color = "#00f2ea";
+            setTimeout(() => { document.getElementById('status').style.display = "none"; }, 3000);
+        } catch(e) { alert("Error de red"); }
+        document.getElementById('btn').disabled = false;
+    }
+</script>
+</body>
+</html>
